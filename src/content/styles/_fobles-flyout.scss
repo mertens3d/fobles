@@ -69,6 +69,11 @@
 }
 
 .fobles-toolbar-body {
+  // Agent: The hover brightness filter below makes this body a stacking context, which trapped the open flyouts'
+  // Agent: z-index inside it, so the later progress bar (row 2) painted over them while the toolbar was hovered.
+  // Agent: Giving the body its own layer above its row-2 siblings keeps the flyouts on top whether opened by hover or click.
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;

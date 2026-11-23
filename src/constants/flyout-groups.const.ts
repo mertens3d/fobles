@@ -112,6 +112,22 @@ export const ADMIN_PAGE_GROUP: readonly FlyoutGroup[] = [
         isXPOnly: true,
         isAIOnly: false,
       },
+      {
+        id: FOBLES.TOOLBAR.JUMP_FLYOUT.BUTTON_IDS.USER_MANAGER,
+        label: "User Manager",
+        url: CONST.SITECORE.RELATIVE_PATHS_ENCODED.USER_MANAGER,
+        icon: CONST.SITECORE.ICONS.LAUNCHPAD.USER_MANAGER_48,
+        isXPOnly: false,
+        isAIOnly: false,
+      },
+      {
+        id: FOBLES.TOOLBAR.JUMP_FLYOUT.BUTTON_IDS.ROLE_MANAGER,
+        label: "Role Manager",
+        url: CONST.SITECORE.RELATIVE_PATHS_ENCODED.ROLE_MANAGER,
+        icon: CONST.SITECORE.ICONS.LAUNCHPAD.ROLE_MANAGER_48,
+        isXPOnly: false,
+        isAIOnly: false,
+      },
     ],
   },
 ];

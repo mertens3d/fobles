@@ -52,10 +52,13 @@ export const SITECORE = {
     KICK_USERS: "/sitecore/client/Applications/LicenseOptions/KickUser.aspx",
     MEDIA_REQUEST_SEGMENT: "/sitecore/shell/applications/-/media/",
     POWERSHELL_ISE: "/sitecore/shell/Applications/PowerShell/PowerShellIse",
+    // Agent: Security applications; sc_bw=1 opens them as a full browser page instead of a Desktop window.
+    ROLE_MANAGER: "/sitecore/shell/Applications/Security/Role%20Manager.aspx?sc_bw=1",
     POWERSHELL_SCRIPT_LIBRARY: "/sitecore/system/Modules/PowerShell/Script Library",
     ROOT: "/sitecore",
     SHELL_DEFAULT: "/sitecore/shell/default.aspx",
     TEMPLATE_MANAGER: "/sitecore/shell/Applications/Templates/Template-Manager",
+    USER_MANAGER: "/sitecore/shell/Applications/Security/User%20Manager.aspx?sc_bw=1",
   },
   ITEM_KIND: {
     PATH_ROOTS: { CONTENT: "/sitecore/content", TEMPLATES: "/sitecore/templates" },
@@ -98,6 +101,8 @@ export const SITECORE = {
       CONTENT_EDITOR_48: "/-/icon/launchpadicons/48x48/contenteditor.png",
       CONTROL_PANEL_48: "/-/icon/launchpadicons/48x48/controlpanel.png",
       DESKTOP_48: "/-/icon/launchpadicons/48x48/desktop.png",
+      ROLE_MANAGER_48: "/-/icon/launchpadicons/48x48/rolemanager.png",
+      USER_MANAGER_48: "/-/icon/launchpadicons/48x48/usermanager.png",
       DOTS_GRID: "/sitecore/shell/client/Applications/LaunchPad/Assets/dots-grid.svg",
     },
     LICENSE_OPTIONS: { USER: "/sitecore/shell/client/Applications/LicenseOptions/Assets/img/user.png" },
