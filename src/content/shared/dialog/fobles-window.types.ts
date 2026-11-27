@@ -16,6 +16,8 @@ export type FoblesWindowProps = {
   resizable?: boolean;
   persistent?: boolean;
   placement?: "floating" | "client-overlay";
+  restoreRequest?: number;
+  onCollapsedChange?: (collapsed: boolean) => void;
   onClose?: () => void;
   onHelp?: () => void;
   headerActions?: ReactNode;

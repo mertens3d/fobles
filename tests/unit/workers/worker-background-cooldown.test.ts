@@ -107,9 +107,11 @@ void test("real pool delays only background, wakes automatically, isolates hosts
     const second = pool.runPoolTask(task("second"), HOST);
     await until(() => pool.getWorkerPoolStatus(HOST).queuedBackground === 1);
     assert.equal(pool.getWorkerPoolStatus(HOST).activeBackground, 1);
+    assert.equal(pool.getWorkerPoolStatus(HOST).backgroundCooldownRemainingMs, 0);
     env.executions[0].result.resolve({ ...env.executions[0].task, status: "cancelled" });
     await first;
     await until(() => pool.getWorkerPoolStatus(HOST).activeBackground === 0);
+    assert.equal(pool.getWorkerPoolStatus(HOST).backgroundCooldownRemainingMs, 1000);
     const foreground = pool.runPoolTask(task("foreground", false), HOST);
     const otherHost = pool.runPoolTask(task("other-host"), HOST + 1);
     await until(() => env.executions.length === 3);
@@ -122,6 +124,7 @@ void test("real pool delays only background, wakes automatically, isolates hosts
     await until(() => env.executions.length === 4);
     assert.equal(env.executions[3].task.taskId, "second");
     assert.equal(pool.getWorkerPoolStatus(HOST).activeBackground, 1);
+    assert.equal(pool.getWorkerPoolStatus(HOST).backgroundCooldownRemainingMs, 0);
     for (const entry of env.executions.slice(1)) {
       entry.result.resolve({ ...entry.task, status: "cancelled" });
     }

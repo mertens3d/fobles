@@ -22,13 +22,9 @@ function WorkSessionList() {
   return (
     <div className="fobles-worker-monitor-sessions">
       {snapshots.length ? snapshots.map((snapshot) => (
-        <div className="fobles-worker-monitor-session" key={snapshot.sessionId}>
-          <WorkProgress snapshot={snapshot} />
-        </div>
+        <WorkProgress key={snapshot.sessionId} snapshot={snapshot} />
       )) : (
-        <div className="fobles-worker-monitor-session">
-          <WorkProgress snapshot={undefined} />
-        </div>
+        <WorkProgress snapshot={undefined} />
       )}
     </div>
   );

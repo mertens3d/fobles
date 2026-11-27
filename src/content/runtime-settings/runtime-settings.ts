@@ -27,6 +27,14 @@ export function normalizeRuntimeSettings(value: unknown): RuntimeSettings {
   const workerPool = stored?.workerPool;
   const testing = stored?.testing;
   return {
+    ui: {
+      temporaryOffDurationMs: boundedInteger(
+        stored?.ui?.temporaryOffDurationMs,
+        DEFAULT_RUNTIME_SETTINGS.ui.temporaryOffDurationMs,
+        1,
+        RUNTIME_SETTINGS_LIMITS.MAX_TEMPORARY_OFF_DURATION_MS,
+      ),
+    },
     structuralCache: {
       maxUnvalidatedAgeHours: boundedInteger(
         stored?.structuralCache?.maxUnvalidatedAgeHours,

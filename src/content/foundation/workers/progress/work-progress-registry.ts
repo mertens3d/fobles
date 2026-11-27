@@ -3,6 +3,7 @@
 import { subscribeActivity } from "../../../shared/activity/activity-events";
 import type { ActivityEvent } from "../../../shared/activity/activity.types";
 import type { WorkClass } from "../work-scheduling.types";
+import { WORK_SCHEDULING } from "../work-scheduling.const";
 import { WORK_PROGRESS } from "./work-progress.const";
 import { createWorkProgressSnapshot, describeWorkProgress } from "./work-progress-snapshot";
 import type { WorkPhaseProgress, WorkProgressEntry, WorkProgressListener } from "./work-progress.types";
@@ -53,6 +54,15 @@ function applyTaskActivity(entry: WorkProgressEntry, activity: ActivityEvent): v
 }
 
 function handleActivity(activity: ActivityEvent): void {
+  if (activity.source === "worker-pool" && activity.poolStatus) {
+    const pool = activity.poolStatus;
+    const waitingSessions = new Set(pool.queuedTasks.map((task) => sessionIdByRequestId.get(task.requestId)));
+    entries.forEach((entry) => {
+      entry.coolingDown = entry.workClass === WORK_SCHEDULING.BACKGROUND && waitingSessions.has(entry.sessionId)
+        && (pool.backgroundCooldownRemainingMs ?? 0) > 0;
+    });
+    scheduleNotify();
+  }
   const sessionId = activity.source === "worker" && activity.requestId
     ? sessionIdByRequestId.get(activity.requestId)
     : undefined;

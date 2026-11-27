@@ -2,6 +2,9 @@
 
 @use "tokens" as *;
 @use "z-layers" as z;
+.fobles-ui-hidden .fobles-window,
+.fobles-ui-hidden .fobles-specialist-session,
+.fobles-ui-hidden [data-fobles-note="react mount"] { display: none !important; }
 .fobles-specialist-session { position: fixed; inset: 0; z-index: $fobles-specialist-window-z-index; pointer-events: none; }
 .fobles-specialist-session .fobles-window { z-index: 10; pointer-events: auto; }
 .fobles-window {

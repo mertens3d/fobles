@@ -87,6 +87,7 @@ export type WorkerPoolStatus = {
   queuedTasks: WorkerPoolTaskStatus[];
   workerCount: number;
   workers: WorkerPoolWorkerStatus[];
+  backgroundCooldownRemainingMs?: number;
   taskHistory?: WorkerTaskSnapshot[];
   requestId?: string;
 };

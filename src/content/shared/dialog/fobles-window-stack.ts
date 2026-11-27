@@ -37,7 +37,7 @@ function persistOrder(windows: readonly HTMLElement[]): void {
   });
 }
 
-function normalize(windows: readonly HTMLElement[]): void {
+function normalize(windows: readonly HTMLElement[], redock = true): void {
   if (windows.length === 0) {
     return;
   }
@@ -84,8 +84,10 @@ function normalize(windows: readonly HTMLElement[]): void {
     const row = Math.floor(index / columns);
     const collapsedLeft = `${FOBLES_WINDOW.VIEWPORT_MARGIN + column * (width + gap)}px`;
     const collapsedTop = `${window.innerHeight - FOBLES_WINDOW.VIEWPORT_MARGIN - (row + 1) * FOBLES_WINDOW.TITLE_BAR_HEIGHT - row * gap}px`;
-    element.style.setProperty(COLLAPSED_LEFT_PROPERTY, collapsedLeft);
-    element.style.setProperty(COLLAPSED_TOP_PROPERTY, collapsedTop);
+    if (redock || !element.style.getPropertyValue(COLLAPSED_LEFT_PROPERTY)) {
+      element.style.setProperty(COLLAPSED_LEFT_PROPERTY, collapsedLeft);
+      element.style.setProperty(COLLAPSED_TOP_PROPERTY, collapsedTop);
+    }
     extensionLog.debug("Fobles window stack: applied collapsed docking", {
       windowKey: windowKey(element),
       collapsedOrder: element.dataset[COLLAPSED_ORDER_PROPERTY],
@@ -109,7 +111,7 @@ export function bringFoblesWindowToFront(element: HTMLElement): void {
     .sort((a, b) => currentZIndex(a) - currentZIndex(b))
     .filter((candidate) => candidate !== element);
   windows.push(element);
-  normalize(windows);
+  normalize(windows, false);
   persistOrder(windows);
 }
 

@@ -25,6 +25,7 @@ export function setToolbarContext(doc: Document, context: ToolbarContext): void 
 }
 
 export function setToolbarStoreVisible(doc: Document, visible: boolean): void {
+  doc.documentElement.classList.toggle("fobles-ui-hidden", !visible);
   const entry = stores.get(doc);
   if (!entry) {
     return;

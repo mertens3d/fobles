@@ -33,6 +33,7 @@ function HistoryContents({ doc, historyFlyout, onToggle }: HistoryTriggerProps) 
   const scope = store.scope;
   const [collapsedGroups, setCollapsedGroups] = useState(readCollapsedGroups);
   const [windowVisible, setWindowVisible] = useState(false);
+  const [windowCollapsed, setWindowCollapsed] = useState(false);
   const [visibilityRequest, setVisibilityRequest] = useState<PersistedWindowVisibilityRequest>();
 
   function toggleGroup(category: string): void {
@@ -49,7 +50,11 @@ function HistoryContents({ doc, historyFlyout, onToggle }: HistoryTriggerProps) 
   function toggleHistory(): void {
     historyFlyout.hide();
     onToggle();
-    setVisibilityRequest((current) => ({ id: (current?.id ?? 0) + 1, visible: !windowVisible }));
+    setVisibilityRequest((current) => ({
+      id: (current?.id ?? 0) + 1,
+      visible: !windowVisible || windowCollapsed,
+      restore: windowVisible && windowCollapsed,
+    }));
   }
 
   return (
@@ -73,6 +78,7 @@ function HistoryContents({ doc, historyFlyout, onToggle }: HistoryTriggerProps) 
           minWidth={300}
           minHeight={280}
           onVisibilityChange={setWindowVisible}
+          onCollapsedChange={setWindowCollapsed}
         >
           <section id={HISTORY_UI.PANEL_ID} className={HISTORY_CLASS.PANEL} aria-label={HISTORY_TEXT.TITLE}>
             <div className="fobles-history-content-actions">

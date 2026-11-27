@@ -21,6 +21,7 @@ export type WorkProgressSnapshot = {
   startedAt: number;
   status: WorkProgressStatus;
   workClass: WorkClass;
+  coolingDown?: boolean;
   currentTask?: WorkProgressTask;
 };
 
@@ -40,6 +41,7 @@ export type WorkProgressEntry = {
   startedAt: number;
   taskStates: Map<string, ActivityState>;
   workClass: WorkClass;
+  coolingDown?: boolean;
   currentTask?: WorkProgressTask;
 };
 

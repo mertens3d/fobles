@@ -36,6 +36,7 @@ export function PersistedWindow({
   minHeight = 160,
   visibilityRequest,
   onVisibilityChange,
+  onCollapsedChange,
   headerActions,
 }: PersistedWindowProps) {
   const [visible, setVisible] = useState(() => loadVisible(windowId));
@@ -71,6 +72,8 @@ export function PersistedWindow({
         minWidth={minWidth}
         minHeight={minHeight}
         headerActions={headerActions}
+        restoreRequest={visibilityRequest?.restore ? visibilityRequest.id : undefined}
+        onCollapsedChange={onCollapsedChange}
         onClose={() => setVisible(false)}
       >
         {children}

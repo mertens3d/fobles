@@ -1,0 +1,2 @@
+when fobles is turned off, all windows should be turned off including Worker Iframes
+add temporary turn off. Maybe have it come back on the next refresh or after 30 seconds?

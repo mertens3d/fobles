@@ -1,6 +1,5 @@
 // @source-path [fobles] src/content/toolbar/toolbar-root.tsx
 
-import { Fragment } from "react";
 import { FoblesErrorBanner } from "../shared/error-manager/fobles-error-banner";
 import { FoblesUtilityWindows } from "../shell/utility/fobles-utility-windows";
 import { WorkerIframeWindow } from "../shell/worker-iframes/worker-iframe-window";
@@ -10,11 +9,11 @@ import { useToolbarState } from "./toolbar-store";
 
 export function ToolbarRoot({ doc }: { doc: Document }) {
   const state = useToolbarState(doc);
-  return <Fragment>
+  return <div style={{ display: state.visible ? "contents" : "none" }}>
     {state.visible ? <ToolbarApp context={state.context} /> : null}
     <FoblesErrorBanner />
     <FoblesUtilityWindows doc={doc} />
     <WorkerTaskManagerWindow />
     <WorkerIframeWindow />
-  </Fragment>;
+  </div>;
 }

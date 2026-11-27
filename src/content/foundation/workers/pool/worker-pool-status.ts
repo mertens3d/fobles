@@ -8,6 +8,8 @@ import type { WorkerPoolStatus } from "./pool.types";
 import type { WorkerPoolTaskStatus } from "./pool.types";
 import { getWorkerTaskHistory } from "./worker-task-history.ts";
 import { getWorkerTargetKey } from "../transport/worker-target-service";
+import { getRuntimeSettings } from "../../../runtime-settings/runtime-settings";
+import { backgroundCooldownRemaining } from "./worker-background-cooldown";
 
 function taskStatus(queued: QueuedTask, phase: WorkerPoolTaskStatus["phase"]): WorkerPoolTaskStatus {
   const task = queued.task;
@@ -70,6 +72,9 @@ export function snapshotWorkerPoolStatus(
     queuedTasks,
     workerCount: workers.length,
     workers: workerStatuses,
+    backgroundCooldownRemainingMs: pool?.backgroundCooldownTimer !== undefined
+      ? backgroundCooldownRemaining(pool, getRuntimeSettings().workerPool.backgroundIntertaskCooldownMs)
+      : 0,
     taskHistory: getWorkerTaskHistory(hostTabId, requestId),
     requestId,
   };

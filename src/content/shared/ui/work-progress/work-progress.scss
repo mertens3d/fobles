@@ -5,13 +5,30 @@
 $fobles-work-progress-track-width: 120px;
 
 .fobles-work-progress {
+  appearance: none;
   container-type: inline-size;
+  display: block;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid $fobles-border-tooltip;
+  border-radius: $fobles-radius-small;
+  background: $fobles-surface;
   color: $fobles-text;
+  font-family: inherit;
   font-size: 11px;
+  font-weight: normal;
   line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.fobles-work-progress:focus-visible {
+  outline: 2px solid $fobles-blue;
+  outline-offset: 2px;
 }
 
 .fobles-work-progress-body {
@@ -19,6 +36,14 @@ $fobles-work-progress-track-width: 120px;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.fobles-work-progress[data-mode="background"] {
+  background: #ffedc7;
+}
+
+.fobles-work-progress[data-mode="foreground"] {
+  background: #ffd2c2;
 }
 
 .fobles-work-progress-session {
@@ -30,6 +55,7 @@ $fobles-work-progress-track-width: 120px;
 
 /* Agent: The bar keeps one constant width in every host; the session label absorbs the remaining space and truncates. */
 .fobles-work-progress-track {
+  display: block;
   flex: 0 0 $fobles-work-progress-track-width;
   width: $fobles-work-progress-track-width;
   height: 6px;
@@ -39,6 +65,7 @@ $fobles-work-progress-track-width: 120px;
 }
 
 .fobles-work-progress-value {
+  display: block;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, $fobles-blue 0%, $fobles-blue-light 100%);

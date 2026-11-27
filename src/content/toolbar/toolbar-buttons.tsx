@@ -5,8 +5,8 @@ import { FOBLES } from "../../constants/fobles.const";
 import { getPowerShellIseScriptTitle } from "../ise-tab-title";
 import { publishFoblesShellCommand } from "../shell/shell-events";
 import { openDeveloperUtility } from "../shell/utility/fobles-utility-launchers";
-import { setFoblesNavVisible } from "../../shared/nav-settings";
-import { setToolbarStoreVisible } from "./toolbar-store";
+import { getRuntimeSettings } from "../runtime-settings/runtime-settings";
+import { handleToolbarClose } from "./handlers";
 import type { ToolbarContext } from "./toolbarcontext.types";
 
 function resolveGraphIconUrl(): string | undefined {
@@ -125,16 +125,14 @@ export function SetIseTabTitleButton({ context }: { context: ToolbarContext }) {
 }
 
 export function ToolbarCloseButton({ context }: { context: ToolbarContext }) {
+  const seconds = getRuntimeSettings().ui.temporaryOffDurationMs / 1000;
+  const title = `${TEXT.HIDE_NAV}. Ctrl+click: temporarily turn off until refresh or ${seconds} seconds.`;
   return (
     <ToolbarNavButton
       className={CLASS.TOOLBAR_CLOSE_BUTTON}
-      ariaLabel={TEXT.HIDE_NAV}
-      title={TEXT.HIDE_NAV}
-      onClick={() => {
-        context.setVisible(false);
-        setToolbarStoreVisible(context.doc, false);
-        void setFoblesNavVisible(false);
-      }}
+      ariaLabel={title}
+      title={title}
+      onClick={(event) => handleToolbarClose(event, context)}
     >
       <img className={CLASS.TOOLBAR_CLOSE_ICON} src={ICONS.CLOSE} alt="" />
     </ToolbarNavButton>

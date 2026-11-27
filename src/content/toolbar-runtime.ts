@@ -135,6 +135,7 @@ async function reconcileCurrentPage(): Promise<void> {
   const shouldInitialize = getFoblesState();
   if (shouldInitialize || kickUsersPath) {
     showFoblesToolbar();
+    setToolbarVisible(getToolbarContext(), foblesNavVisible);
   } else {
     extensionLog.debug("Fobles UI not activated: persisted state is OFF");
     setPersistedFoblesState(false);

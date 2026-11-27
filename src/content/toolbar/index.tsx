@@ -5,6 +5,7 @@ import type { ToolbarPlacement } from "../../constants/constants.types";
 import { ToolbarRoot } from "./toolbar-root";
 import { hasToolbarStore, setToolbarContext, setToolbarStoreVisible } from "./toolbar-store";
 import type { ToolbarContext } from "./toolbarcontext.types";
+import { cancelTemporaryToolbarHide } from "./toolbar-visibility";
 
 export type { ToolbarContext } from "./toolbarcontext.types";
 
@@ -37,6 +38,7 @@ export function injectToolbar(context: ToolbarContext): void {
 }
 
 export function setToolbarVisible(context: ToolbarContext, visible: boolean): void {
+  cancelTemporaryToolbarHide(context.doc);
   context.setVisible(visible);
   injectToolbar(context);
   setToolbarStoreVisible(context.doc, visible);

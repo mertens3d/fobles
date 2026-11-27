@@ -9,7 +9,6 @@ import { TOOLBAR_DIAGNOSTICS } from "./toolbar-diagnostics.const";
 import { observeToolbarDiagnostics } from "./toolbar-diagnostics-subscription";
 import type { ToolbarDiagnosticsProps } from "./toolbar-diagnostics.types";
 import type { ToolbarDiagnosticsServices, ToolbarDiagnosticsState } from "./toolbar-diagnostics.types";
-import { WORKER_TASK_MANAGER_TOGGLE_EVENT } from "./diagnostics.const";
 
 const services: ToolbarDiagnosticsServices = {
   getSettings: getStructuralSettings,
@@ -21,15 +20,9 @@ const services: ToolbarDiagnosticsServices = {
 // Agent: Mounted only while diagnostics are enabled, so the progress subscription lives only that long.
 function ToolbarWorkProgress() {
   const { primary, others } = pickRelevantWorkProgress(useWorkProgressSnapshots());
-  const title = primary
-    ? `${primary.label}: ${primary.completed} / ${primary.max}. Click for Worker Monitor.`
-    : `${TOOLBAR_DIAGNOSTICS.IDLE}. Click for Worker Monitor.`;
   return (
     <section className={TOOLBAR_DIAGNOSTICS.CLASS} aria-label={TOOLBAR_DIAGNOSTICS.LABEL}>
-      <button type="button" className="fobles-toolbar-diagnostics-summary" title={title}
-        onClick={() => window.dispatchEvent(new CustomEvent(WORKER_TASK_MANAGER_TOGGLE_EVENT))}>
-        <WorkProgress snapshot={primary} others={others} idleLabel={TOOLBAR_DIAGNOSTICS.IDLE} />
-      </button>
+      <WorkProgress snapshot={primary} others={others} idleLabel={TOOLBAR_DIAGNOSTICS.IDLE} />
     </section>
   );
 }

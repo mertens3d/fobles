@@ -1,6 +1,6 @@
 // @source-path [fobles] src/content/shared/dialog/fobles-window.tsx
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { FOBLES_WINDOW} from "./fobles-window.const";
 import { bringFoblesWindowToFront, registerFoblesWindow, syncFoblesWindowStack } from "./fobles-window-stack";
 import { useFoblesWindowGeometry } from "./use-fobles-window-geometry";
@@ -21,12 +21,26 @@ export function FoblesWindow({
   resizable = true,
   persistent = true,
   placement = "floating",
+  restoreRequest,
+  onCollapsedChange,
   onClose,
   onHelp,
   headerActions,
   children,
 }: FoblesWindowProps) {
   const geometry = useFoblesWindowGeometry({ storageKey, defaultWidth, defaultHeight, minWidth, minHeight });
+  const lastRestoreRequest = useRef(restoreRequest);
+  useEffect(() => {
+    if (restoreRequest !== lastRestoreRequest.current) {
+      lastRestoreRequest.current = restoreRequest;
+      if (restoreRequest !== undefined && geometry.collapsed) {
+        geometry.toggleCollapse();
+      }
+    }
+  }, [restoreRequest, geometry.collapsed, geometry.toggleCollapse]);
+  useEffect(() => {
+    onCollapsedChange?.(geometry.collapsed);
+  }, [geometry.collapsed, onCollapsedChange]);
   useEffect(() => {
     const element = geometry.dialogRef.current;
     return element ? registerFoblesWindow(element) : undefined;

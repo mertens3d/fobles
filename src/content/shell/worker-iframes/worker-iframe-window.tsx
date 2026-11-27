@@ -1,15 +1,28 @@
 // @source-path [fobles] src/content/shell/worker-iframes/worker-iframe-window.tsx
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONST } from "../../../constants/const";
-import { getRuntimeSettings } from "../../runtime-settings/runtime-settings";
+import { getRuntimeSettings, initializeRuntimeSettings } from "../../runtime-settings/runtime-settings";
 import { FoblesWindow } from "../../shared/dialog/fobles-window";
+import { reportFoblesError } from "../../shared/error-manager/error-manager";
 
 const WORKER_POOL = CONST.FOBLES.WORKER_POOL;
 
 export function WorkerIframeWindow() {
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const shouldHide = getRuntimeSettings().workerPool.hideWorkerIframes;
+  const [shouldHide, setShouldHide] = useState(() => getRuntimeSettings().workerPool.hideWorkerIframes);
+
+  useEffect(() => {
+    let active = true;
+    void initializeRuntimeSettings().then((settings) => {
+      if (active) {
+        setShouldHide(settings.workerPool.hideWorkerIframes);
+      }
+    }).catch((error: unknown) => {
+      reportFoblesError("Failed to restore Worker Iframes visibility", error);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const content = contentRef.current;
@@ -28,7 +41,7 @@ export function WorkerIframeWindow() {
         document.body.appendChild(container);
       }
     };
-  }, []);
+  }, [shouldHide]);
 
   if (shouldHide) {
     return null;

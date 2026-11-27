@@ -178,15 +178,6 @@ export function useFoblesWindowGeometry({
       if (event.button !== 0 || (event.target instanceof Element && event.target.closest("button"))) {
         return;
       }
-      if (stateRef.current.collapsed) {
-        extensionLog.debug("Fobles window: ignored title pointer down while minimized", {
-          storageKey,
-          pointerId: event.pointerId,
-          detail: event.detail,
-          state: stateRef.current,
-        });
-        return;
-      }
       event.preventDefault();
       const rect = dialogRef.current?.getBoundingClientRect();
       if (!rect) {
@@ -234,6 +225,10 @@ export function useFoblesWindowGeometry({
     const left = Math.min(Math.max(start.left + event.clientX - start.clientX, FOBLES_WINDOW.VIEWPORT_MARGIN), maxLeft);
     const top = Math.min(Math.max(start.top + event.clientY - start.clientY, FOBLES_WINDOW.VIEWPORT_MARGIN), maxTop);
     start.moved = start.moved || left !== start.left || top !== start.top;
+    if (stateRef.current.collapsed && dialogRef.current) {
+      dialogRef.current.style.setProperty("--fobles-window-collapsed-left", `${left}px`);
+      dialogRef.current.style.setProperty("--fobles-window-collapsed-top", `${top}px`);
+    }
     setState((current) => ({ ...current, left, top }));
   }, []);
 
@@ -257,9 +252,8 @@ export function useFoblesWindowGeometry({
       }
       const next: FoblesWindowState = {
         ...stateRef.current,
-        collapsed: false,
         maximized: false,
-        restoreRect: undefined,
+        restoreRect: stateRef.current.collapsed ? stateRef.current.restoreRect : undefined,
       };
       extensionLog.debug("Fobles window: title drag completed", {
         storageKey,

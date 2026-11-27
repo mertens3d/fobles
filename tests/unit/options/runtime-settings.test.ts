@@ -17,13 +17,23 @@ import {
   saveRuntimeSettingsText,
 } from "../../../src/content/shared/ui/indexeddb-viewer/runtime-settings-editor-service.ts";
 
-void test("runtime tuning defaults to seven days and a one-second background cooldown", () => {
+void test("runtime tuning defaults to seven days, a three-second cooldown, and thirty-second temporary off", () => {
   const defaults = normalizeRuntimeSettings(undefined);
   assert.equal(defaults.structuralCache.maxUnvalidatedAgeHours, 7 * 24);
-  assert.equal(defaults.workerPool.backgroundIntertaskCooldownMs, 1000);
+  assert.equal(defaults.workerPool.backgroundIntertaskCooldownMs, 3000);
+  assert.equal(defaults.ui.temporaryOffDurationMs, 30_000);
   assert.deepEqual(defaults, DEFAULT_RUNTIME_SETTINGS);
   assert.equal("maxAgeMs" in normalizeStructuralSettings({ maxAgeMs: 1 }), false);
   assert.equal(normalizeRuntimeSettings({ maxAgeMs: 1 }).structuralCache.maxUnvalidatedAgeHours, 7 * 24);
+});
+
+void test("temporary off duration accepts bounded positive milliseconds separately from worker settings", () => {
+  for (const value of [-1, 0, 0.5, NaN, Infinity, 2_147_483_648, "30000", null]) {
+    assert.equal(normalizeRuntimeSettings({ ui: { temporaryOffDurationMs: value } }).ui.temporaryOffDurationMs, 30_000);
+  }
+  for (const value of [1, 5000, RUNTIME_SETTINGS_LIMITS.MAX_TEMPORARY_OFF_DURATION_MS]) {
+    assert.equal(normalizeRuntimeSettings({ ui: { temporaryOffDurationMs: value } }).ui.temporaryOffDurationMs, value);
+  }
 });
 
 void test("runtime age hours is a positive integer; background cooldown is a nonnegative integer", () => {

@@ -46,8 +46,9 @@ export function createWorkProgressSnapshot(entry: WorkProgressEntry): WorkProgre
     completed: Math.min(completed, max),
     max,
     startedAt: entry.startedAt,
-    status: isActive(entry) ? "active" : "idle",
+    status: entry.coolingDown || isActive(entry) ? "active" : "idle",
     workClass: entry.workClass,
+    coolingDown: entry.coolingDown,
     currentTask: entry.currentTask,
   };
 }
