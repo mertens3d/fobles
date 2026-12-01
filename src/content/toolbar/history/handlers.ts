@@ -23,6 +23,12 @@ export function createHistoryRowHandlers({ item, mutate, onError, onNavigated, s
   return { navigate, remove };
 }
 
+export function createClearOldHistoryHandler(mutate: HistoryMutationHandler): () => void {
+  return () => {
+    void mutate({ action: "clear-old" });
+  };
+}
+
 export function createClearHistoryHandler(mutate: HistoryMutationHandler): () => void {
   return () => {
     void mutate({ action: "clear" });

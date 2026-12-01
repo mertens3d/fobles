@@ -26,7 +26,13 @@ function item(index: number, time = index): HistoryItem {
 }
 
 void test("GUID spellings normalize to lowercase dashed IDs without braces", () => {
-  for (const value of [ID, ID.toUpperCase(), `{${ID.toUpperCase()}}`, ID.replace(/-/g, ""), ` {${ID.replace(/-/g, "")}} `]) {
+  for (const value of [
+    ID,
+    ID.toUpperCase(),
+    `{${ID.toUpperCase()}}`,
+    ID.replace(/-/g, ""),
+    ` {${ID.replace(/-/g, "")}} `,
+  ]) {
     assert.equal(normalizeHistoryId(value), ID);
   }
   for (const value of [undefined, null, 12, "", "not-guid", `{${ID}`, `${ID}}`, ID.replace("-", ""), `${ID}0`]) {
@@ -55,8 +61,21 @@ void test("classification matches roots and descendants case-insensitively with 
 });
 
 void test("normalization sorts and deduplicates GUID variants using newest complete metadata", () => {
-  const old = { id: `{${ID.toUpperCase()}}`, name: "Old", path: "/sitecore/content/Old", category: "Content", lastVisitedAt: 1 };
-  const newest = { ...old, id: ID.replace(/-/g, ""), name: " New ", path: " /sitecore//templates/New/ ", category: "templates", lastVisitedAt: 9 };
+  const old = {
+    id: `{${ID.toUpperCase()}}`,
+    name: "Old",
+    path: "/sitecore/content/Old",
+    category: "Content",
+    lastVisitedAt: 1,
+  };
+  const newest = {
+    ...old,
+    id: ID.replace(/-/g, ""),
+    name: " New ",
+    path: " /sitecore//templates/New/ ",
+    category: "templates",
+    lastVisitedAt: 9,
+  };
   assert.deepEqual(normalizeHistoryItems([old, item(2, 5), newest]), [
     { id: ID, name: "New", path: "/sitecore/templates/New", category: "Templates", lastVisitedAt: 9 },
     item(2, 5),
@@ -68,29 +87,44 @@ void test("normalization validates unknown rows and derives category from canoni
   assert.deepEqual(normalizeHistoryItems(null), []);
   assert.deepEqual(normalizeHistoryItems({}), []);
   const valid = item(1);
-  const invalid = [null, [], {}, { ...valid, id: "bad" }, { ...valid, name: " " },
-    { ...valid, path: "/sitecore-extra/content" }, { ...valid, path: "/sitecore/content/../Home" },
-    { ...valid, category: "Unknown" }, { ...valid, lastVisitedAt: "1" },
-    { ...valid, lastVisitedAt: NaN }, { ...valid, lastVisitedAt: Infinity }, { ...valid, lastVisitedAt: -1 }];
+  const invalid = [
+    null,
+    [],
+    {},
+    { ...valid, id: "bad" },
+    { ...valid, name: " " },
+    { ...valid, path: "/sitecore-extra/content" },
+    { ...valid, path: "/sitecore/content/../Home" },
+    { ...valid, category: "Unknown" },
+    { ...valid, lastVisitedAt: "1" },
+    { ...valid, lastVisitedAt: NaN },
+    { ...valid, lastVisitedAt: Infinity },
+    { ...valid, lastVisitedAt: -1 },
+  ];
   assert.deepEqual(normalizeHistoryItems([...invalid, valid]), [valid]);
   assert.equal(normalizeHistoryItems([{ ...valid, path: "/sitecore/layout/Test" }])[0].category, "Layout");
-  assert.equal(normalizeHistoryItems([{ ...valid, path: "\\sitecore\\content\\Home\\" }])[0].path, "/sitecore/content/Home");
+  assert.equal(
+    normalizeHistoryItems([{ ...valid, path: "\\sitecore\\content\\Home\\" }])[0].path,
+    "/sitecore/content/Home",
+  );
 });
 
 void test("normalization deduplicates before applying the Content-category cap", () => {
   const entries = Array.from({ length: 25 }, (_, index) => item(index));
   const result = normalizeHistoryItems([...entries, { ...item(24), name: "Newest", lastVisitedAt: 99 }]);
-  assert.equal(result.length, 6);
+  assert.equal(result.length, 10);
   assert.equal(result[0].name, "Newest");
-  assert.equal(result[5].id, item(19).id);
+  assert.equal(result[9].id, item(15).id);
 });
 
 void test("upsert moves revisits to the front, updates metadata and never mutates input", () => {
   const history = [item(2, 20), item(1, 10)];
   const snapshot = structuredClone(history);
-  const result = upsertHistoryItem(history, {
-    id: `{${item(1).id}}`, name: " Renamed ", path: "/sitecore/templates/Renamed/",
-  }, 30);
+  const result = upsertHistoryItem(
+    history,
+    { id: `{${item(1).id}}`, name: " Renamed ", path: "/sitecore/templates/Renamed/" },
+    30,
+  );
   assert.deepEqual(result, [
     { id: item(1).id, name: "Renamed", path: "/sitecore/templates/Renamed", category: "Templates", lastVisitedAt: 30 },
     item(2, 20),
@@ -103,9 +137,9 @@ void test("upsert moves revisits to the front, updates metadata and never mutate
 void test("upsert applies the Content-category cap and adds a new visit even at an equal timestamp", () => {
   const history = normalizeHistoryItems(Array.from({ length: 20 }, (_, index) => item(index, 50)));
   const result = upsertHistoryItem(history, item(99), 50);
-  assert.equal(result.length, 6);
+  assert.equal(result.length, 10);
   assert.equal(result[0].id, item(99).id);
-  assert.equal(result[result.length - 1].id, item(4).id);
+  assert.equal(result[result.length - 1].id, item(8).id);
 });
 
 void test("scope keys normalize origin/database and ignore paths, query languages and extra language fields", () => {
@@ -114,8 +148,10 @@ void test("scope keys normalize origin/database and ignore paths, query language
   const key = historyStorageKey(scope);
   const otherLanguage = { ...scope, origin: "https://example.com:8443/other?sc_lang=fr", language: "fr" };
   assert.equal(key, historyStorageKey(otherLanguage));
-  assert.equal(historyStorageKey({ origin: "https://example.com:443", database: "MASTER" }),
-    historyStorageKey({ origin: "https://example.com", database: "master" }));
+  assert.equal(
+    historyStorageKey({ origin: "https://example.com:443", database: "MASTER" }),
+    historyStorageKey({ origin: "https://example.com", database: "master" }),
+  );
   for (const other of [
     { origin: "https://example.com", database: "master" },
     { origin: "https://example.com:8444", database: "master" },
@@ -125,19 +161,35 @@ void test("scope keys normalize origin/database and ignore paths, query language
   ]) {
     assert.notEqual(key, historyStorageKey(other));
   }
-  for (const invalid of [null, {}, { origin: "not-url", database: "master" },
-    { origin: "file:///tmp", database: "master" }, { origin: "https://example.com", database: " " }]) {
+  for (const invalid of [
+    null,
+    {},
+    { origin: "not-url", database: "master" },
+    { origin: "file:///tmp", database: "master" },
+    { origin: "https://example.com", database: " " },
+  ]) {
     assert.throws(() => normalizeHistoryScope(invalid));
   }
 });
 
 void test("change normalization validates actions and strips caller timestamps", () => {
   assert.deepEqual(normalizeHistoryChange({ action: "visit", visit: item(1), time: 999 }), {
-    action: "visit", visit: { id: item(1).id, name: item(1).name, path: item(1).path },
+    action: "visit",
+    visit: { id: item(1).id, name: item(1).name, path: item(1).path },
   });
-  assert.deepEqual(normalizeHistoryChange({ action: "remove", id: `{${ID.toUpperCase()}}` }), { action: "remove", id: ID });
+  assert.deepEqual(normalizeHistoryChange({ action: "remove", id: `{${ID.toUpperCase()}}` }), {
+    action: "remove",
+    id: ID,
+  });
   assert.deepEqual(normalizeHistoryChange({ action: "clear", time: 999 }), { action: "clear" });
-  for (const invalid of [null, {}, { action: "other" }, { action: "remove", id: "bad" }, { action: "visit", visit: {} }]) {
+  assert.deepEqual(normalizeHistoryChange({ action: "clear-old", time: 999 }), { action: "clear-old" });
+  for (const invalid of [
+    null,
+    {},
+    { action: "other" },
+    { action: "remove", id: "bad" },
+    { action: "visit", visit: {} },
+  ]) {
     assert.throws(() => normalizeHistoryChange(invalid), TypeError);
   }
 });

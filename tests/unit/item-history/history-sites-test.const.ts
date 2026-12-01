@@ -14,9 +14,19 @@ export const ROOT_ID = "00000000-0000-0000-0000-000000000002";
 export const TEMPLATE_ID = "00000000-0000-0000-0000-000000000003";
 
 export const ITEM: HistoryItem = {
-  id: ITEM_ID, name: "Home", path: "/sitecore/content/Alpha/Home", category: "Content", lastVisitedAt: 1,
+  id: ITEM_ID,
+  name: "Home",
+  path: "/sitecore/content/Alpha/Home",
+  category: "Content",
+  lastVisitedAt: 1,
 };
 
 export const SITE: KnownSite = {
-  id: ROOT_ID, name: "Alpha", path: "/sitecore/content/Alpha", templateId: TEMPLATE_ID, validatedAt: 0,
+  id: ROOT_ID,
+  name: "Alpha",
+  path: "/sitecore/content/Alpha",
+  templateId: TEMPLATE_ID,
+  validatedAt: 0,
 };
+
+export const HISTORY_SITES_TEST_SELECTOR = { LINK: "a", ROW_BUTTON: "li button", TAB: ".fobles-history-tab" } as const;

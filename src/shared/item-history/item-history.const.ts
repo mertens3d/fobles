@@ -5,14 +5,9 @@ import { SITECORE } from "../../constants/sitecore.const.ts";
 export const FOBLES_ITEM_HISTORY_CHANGE = "FOBLES_ITEM_HISTORY_CHANGE";
 
 export const ITEM_HISTORY = {
+  CLEAR_OLD_AGE_MS: 21 * 24 * 60 * 60 * 1000,
   CATEGORIES: ["Content", "Layout", "Media Library", "System", "Templates"],
-  MAX_ITEMS_BY_CATEGORY: {
-    Content: 6,
-    "Media Library": 5,
-    Templates: 5,
-    Layout: 5,
-    System: 5,
-  },
+  MAX_ITEMS_BY_CATEGORY: { Content: 10, "Media Library": 5, Templates: 5, Layout: 5, System: 5 },
   COLLAPSED_STORAGE_KEY: "fobles:item-history:collapsed",
   STORAGE_KEY_PREFIX: "fobles:item-history:",
 } as const;

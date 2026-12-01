@@ -17,6 +17,7 @@ export const HISTORY_SELECTOR = { PANEL: `.${HISTORY_CLASS.PANEL}` } as const;
 
 export const HISTORY_TEXT = {
   CLEAR: "Clear history",
+  CLEAR_OLD: "Clear old history",
   EMPTY: "No item history yet",
   ERROR: "Unable to load or update item history.",
   GUID: "GUID",
@@ -32,5 +33,5 @@ export const HISTORY_TEXT = {
 export const HISTORY_UI = {
   ERROR_LOG: "Item history: UI failed",
   PANEL_ID: "fobles-history-panel",
-  TOOLTIP_DELAY: 0 // needs verification from Agent
+  TOOLTIP_DELAY: 0, // needs verification from Agent
 } as const;

@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FOBLES_ITEM_HISTORY_CHANGE } from "../../../src/shared/item-history/item-history.const.ts";
+import { FOBLES_ITEM_HISTORY_CHANGE, ITEM_HISTORY } from "../../../src/shared/item-history/item-history.const.ts";
 import { historyStorageKey } from "../../../src/shared/item-history/item-history-model.ts";
 import { getHistory } from "../../../src/shared/item-history/item-history-repository.ts";
 import type {
@@ -51,7 +51,8 @@ void test("item history repository background writer", { timeout: 5000 }, async 
       const defaults = typeof keys === "object" && keys !== null && !Array.isArray(keys) ? keys : {};
       const requested = keys === null ? Object.keys(values) : typeof keys === "string" ? [keys] : Object.keys(defaults);
       const selected = Array.isArray(keys) ? keys : requested;
-      const entries = selected.filter((key) => key in values || key in defaults)
+      const entries = selected
+        .filter((key) => key in values || key in defaults)
         .map((key) => [key, key in values ? values[key] : defaults[key]]);
       result = Promise.resolve(structuredClone(Object.fromEntries(entries)) as Record<string, unknown>);
     }
@@ -137,24 +138,44 @@ void test("item history repository background writer", { timeout: 5000 }, async 
     assert.equal(responses[0].ok, true);
     assert.equal(responses[1].ok, true);
     const history = await getHistory(MASTER);
-    assert.deepEqual(history.map((item) => item.id), [visit(2).id, visit(1).id]);
+    assert.deepEqual(
+      history.map((item) => item.id),
+      [visit(2).id, visit(1).id],
+    );
     assert.deepEqual(values[historyStorageKey(MASTER)], history);
     assert.deepEqual(responses[1], { ok: true, history });
     assert.equal(setCalls, 2);
   });
 
   await t.test("persists the configured Content-category limit without mocking Date.now", async () => {
-    const responses = await Promise.all(Array.from({ length: 25 }, (_, index) =>
-      send(message({ action: "visit", visit: visit(index) }))));
+    const responses = await Promise.all(
+      Array.from({ length: 25 }, (_, index) => send(message({ action: "visit", visit: visit(index) }))),
+    );
     assert.ok(responses.every((response) => response.ok));
     const history = await getHistory(MASTER);
-    assert.equal(history.length, 6);
-    assert.equal(new Set(history.map((item) => item.id)).size, 6);
-    assert.deepEqual(new Set(history.map((item) => item.id)),
-      new Set(Array.from({ length: 6 }, (_, index) => visit(index + 19).id)));
+    assert.equal(history.length, 10);
+    assert.equal(new Set(history.map((item) => item.id)).size, 10);
+    assert.deepEqual(
+      new Set(history.map((item) => item.id)),
+      new Set(Array.from({ length: 10 }, (_, index) => visit(index + 15).id)),
+    );
     assert.ok(history.every((item) => Number.isFinite(item.lastVisitedAt) && item.lastVisitedAt > 0));
     assert.deepEqual(values[historyStorageKey(MASTER)], history);
     assert.deepEqual(responses[24], { ok: true, history: values[historyStorageKey(MASTER)] });
+  });
+
+  await t.test("clear old removes entries older than 21 days and preserves the scope", async () => {
+    const now = Date.now();
+    values[historyStorageKey(MASTER)] = [
+      { ...visit(1), category: "Content", lastVisitedAt: now - ITEM_HISTORY.CLEAR_OLD_AGE_MS - 1 },
+      { ...visit(2), category: "Content", lastVisitedAt: now },
+    ];
+    const response = await send(message({ action: "clear-old" }));
+    assert.equal(response.ok, true);
+    assert.deepEqual(
+      (await getHistory(MASTER)).map((item) => item.id),
+      [visit(2).id],
+    );
   });
 
   await t.test("remove one and clear master leave web scope unchanged", async () => {
@@ -166,7 +187,10 @@ void test("item history repository background writer", { timeout: 5000 }, async 
     const webSnapshot = structuredClone(values[historyStorageKey(WEB)]);
     const removed = await send(message({ action: "remove", id: visit(1).id }));
     assert.equal(removed.ok, true);
-    assert.deepEqual((await getHistory(MASTER)).map((item) => item.id), [visit(2).id]);
+    assert.deepEqual(
+      (await getHistory(MASTER)).map((item) => item.id),
+      [visit(2).id],
+    );
     assert.deepEqual(values[historyStorageKey(WEB)], webSnapshot);
     assert.deepEqual(await send(message({ action: "clear" })), { ok: true, history: [] });
     assert.deepEqual(values[historyStorageKey(MASTER)], []);
@@ -210,7 +234,10 @@ void test("item history repository background writer", { timeout: 5000 }, async 
       assert.deepEqual(await failed, { ok: false, error: `Storage ${operation} failed` });
       assert.deepEqual(await recovered, { ok: true, history: await getHistory(MASTER) });
       const history = await getHistory(MASTER);
-      assert.deepEqual(history.map((item) => item.id), [visit(3).id, visit(1).id]);
+      assert.deepEqual(
+        history.map((item) => item.id),
+        [visit(3).id, visit(1).id],
+      );
       assert.deepEqual(values[historyStorageKey(MASTER)], history);
       assert.notDeepEqual(values, snapshot);
     });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ITEM_HISTORY } from "../../../shared/item-history/item-history.const.ts";
 import { PersistedWindow } from "../../shared/ui/persisted-window/persisted-window";
 import type { PersistedWindowVisibilityRequest } from "../../shared/ui/persisted-window/persisted-window.types";
-import { createClearHistoryHandler } from "./handlers.ts";
+import { createClearHistoryHandler, createClearOldHistoryHandler } from "./handlers.ts";
 import { HISTORY_CLASS, HISTORY_TEXT, HISTORY_UI } from "./history.const.ts";
 import { HistoryErrorBoundary } from "./history-error-boundary.tsx";
 import { historyItemLabel } from "./history-label.ts";
@@ -16,13 +16,15 @@ import { useHistoryKnownSites } from "./use-history-known-sites.ts";
 import { CONST } from "../../../constants/const.ts";
 
 function readCollapsedGroups(): Set<string> {
+  let groups: Set<string>;
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(ITEM_HISTORY.COLLAPSED_STORAGE_KEY) ?? "[]");
     const value = Array.isArray(stored) ? stored.filter((item): item is string => typeof item === "string") : [];
-    return new Set(value);
+    groups = new Set(value);
   } catch {
-    return new Set();
+    groups = new Set();
   }
+  return groups;
 }
 
 function HistoryContents({ doc, historyFlyout, onToggle }: HistoryTriggerProps) {
@@ -84,6 +86,9 @@ function HistoryContents({ doc, historyFlyout, onToggle }: HistoryTriggerProps) 
             <div className="fobles-history-content-actions">
               <button type="button" disabled={!store.items.length} onClick={createClearHistoryHandler(store.mutate)}>
                 {HISTORY_TEXT.CLEAR}
+              </button>
+              <button type="button" disabled={!store.items.length} onClick={createClearOldHistoryHandler(store.mutate)}>
+                {HISTORY_TEXT.CLEAR_OLD}
               </button>
             </div>
             {error && (

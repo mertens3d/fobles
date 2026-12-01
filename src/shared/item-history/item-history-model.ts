@@ -12,25 +12,32 @@ function isPathWithin(path: string, root: string): boolean {
 }
 
 function isHistoryCategory(value: unknown): boolean {
-  return typeof value === "string" &&
-    ITEM_HISTORY.CATEGORIES.some((category) => category.toLowerCase() === value.toLowerCase());
+  return (
+    typeof value === "string" &&
+    ITEM_HISTORY.CATEGORIES.some((category) => category.toLowerCase() === value.toLowerCase())
+  );
 }
 
 function normalizePath(value: unknown): string | undefined {
   let path: string | undefined;
   if (typeof value === "string") {
-    const candidate = value.trim().replace(/\\/g, "/").replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+    const candidate = value
+      .trim()
+      .replace(/\\/g, "/")
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/+$/, "");
     const segments = candidate.split("/");
-    if (isPathWithin(candidate.toLowerCase(), ITEM_HISTORY_PATH_ROOTS.ROOT) &&
+    if (
+      isPathWithin(candidate.toLowerCase(), ITEM_HISTORY_PATH_ROOTS.ROOT) &&
       !segments.some((segment) => segment === "." || segment === "..") &&
-      !Array.from(candidate).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
+      !Array.from(candidate).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+    ) {
       path = candidate;
     }
   }
   return path;
 }
 
-/** Returns a lowercase dashed GUID without braces, or undefined for invalid input. */
 export function normalizeHistoryId(value: unknown): string | undefined {
   let id: string | undefined;
   if (typeof value === "string") {
@@ -44,7 +51,6 @@ export function normalizeHistoryId(value: unknown): string | undefined {
   return id;
 }
 
-/** Classifies case-insensitive root/descendant paths; every other path is Content. */
 export function classifyHistoryPath(path: string): HistoryCategory {
   const normalized = (normalizePath(path) ?? "").toLowerCase();
   let category: HistoryCategory = "Content";
@@ -60,7 +66,6 @@ export function classifyHistoryPath(path: string): HistoryCategory {
   return category;
 }
 
-/** Validates visit metadata, trimming names and canonicalizing GUIDs and Sitecore paths. */
 export function normalizeHistoryVisit(value: unknown): HistoryVisit {
   const id = isRecord(value) ? normalizeHistoryId(value.id) : undefined;
   const name = isRecord(value) && typeof value.name === "string" ? value.name.trim() : "";
@@ -71,7 +76,6 @@ export function normalizeHistoryVisit(value: unknown): HistoryVisit {
   return { id, name, path };
 }
 
-/** Validates HTTP(S) origins and nonempty databases; discards URL paths, queries and language. */
 export function normalizeHistoryScope(value: unknown): HistoryScope {
   if (!isRecord(value) || typeof value.origin !== "string" || typeof value.database !== "string") {
     throw new TypeError("Invalid item history scope");
@@ -84,13 +88,11 @@ export function normalizeHistoryScope(value: unknown): HistoryScope {
   return { origin: url.origin, database };
 }
 
-/** Builds an origin-and-database key; ports are retained and language never participates. */
 export function historyStorageKey(scope: HistoryScope): string {
   const normalized = normalizeHistoryScope(scope);
   return `${ITEM_HISTORY.STORAGE_KEY_PREFIX}${encodeURIComponent(normalized.origin)}:${encodeURIComponent(normalized.database)}`;
 }
 
-/** Validates a change and removes all caller-supplied timestamps and unrelated properties. */
 export function normalizeHistoryChange(value: unknown): HistoryChange {
   let change: HistoryChange;
   if (isRecord(value) && value.action === "visit") {
@@ -103,20 +105,25 @@ export function normalizeHistoryChange(value: unknown): HistoryChange {
     change = { action: "remove", id };
   } else if (isRecord(value) && value.action === "clear") {
     change = { action: "clear" };
+  } else if (isRecord(value) && value.action === "clear-old") {
+    change = { action: "clear-old" };
   } else {
     throw new TypeError("Invalid item history change");
   }
   return change;
 }
 
-/** Drops invalid rows; derives categories from paths and retains the newest metadata per GUID, capped at 20. */
 export function normalizeHistoryItems(value: unknown): HistoryItem[] {
   const items: HistoryItem[] = [];
   if (Array.isArray(value)) {
     for (const entry of value as unknown[]) {
-      if (isRecord(entry) && typeof entry.lastVisitedAt === "number" &&
-        Number.isFinite(entry.lastVisitedAt) && entry.lastVisitedAt >= 0 &&
-        isHistoryCategory(entry.category)) {
+      if (
+        isRecord(entry) &&
+        typeof entry.lastVisitedAt === "number" &&
+        Number.isFinite(entry.lastVisitedAt) &&
+        entry.lastVisitedAt >= 0 &&
+        isHistoryCategory(entry.category)
+      ) {
         try {
           const visit = normalizeHistoryVisit(entry);
           items.push({ ...visit, category: classifyHistoryPath(visit.path), lastVisitedAt: entry.lastVisitedAt });
@@ -128,11 +135,13 @@ export function normalizeHistoryItems(value: unknown): HistoryItem[] {
   }
   items.sort((left, right) => right.lastVisitedAt - left.lastVisitedAt);
   const seen = new Set<string>();
-  return limitHistoryItems(items.filter((item) => {
-    const unique = !seen.has(item.id);
-    seen.add(item.id);
-    return unique;
-  }));
+  return limitHistoryItems(
+    items.filter((item) => {
+      const unique = !seen.has(item.id);
+      seen.add(item.id);
+      return unique;
+    }),
+  );
 }
 
 function limitHistoryItems(items: readonly HistoryItem[]): HistoryItem[] {
@@ -148,7 +157,6 @@ function limitHistoryItems(items: readonly HistoryItem[]): HistoryItem[] {
   });
 }
 
-/** Replaces visit metadata and moves the item to the front using a finite nonnegative writer timestamp. */
 export function upsertHistoryItem(history: unknown, visit: HistoryVisit, time: number): HistoryItem[] {
   const normalized = normalizeHistoryVisit(visit);
   if (!Number.isFinite(time) || time < 0) {
